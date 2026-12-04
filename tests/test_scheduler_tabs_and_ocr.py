@@ -55,7 +55,7 @@ def test_open_monitoring_tabs_is_mode_aware():
 def test_scheduler_opens_tabs_mode_aware_and_logs():
     src = _get_source("_sched_open_tabs")
     assert 'wa_mode_var' in src
-    assert '.get() == "web"' in src
+    assert 'mode_var == "web"' in src
     assert "include_whatsapp=include_wa" in src
     startup = _get_source("_startup_sequence") if False else None
     # _startup_sequence is nested; check it via raw source
@@ -114,17 +114,10 @@ def test_pytesseract_shipped_in_requirements_and_spec():
     assert "'pytesseract'," in spec
 
 
-def test_dev_mode_auto_install_includes_pytesseract():
-    fn = None
-    for node in ast.walk(TREE):
-        if isinstance(node, ast.FunctionDef) and node.name == "_auto_install_packages":
-            fn = node
-            break
-    assert fn is not None
-    tuples = [n for n in ast.walk(fn) if isinstance(n, ast.Tuple)]
-    consts = [tuple(c.value for c in t.elts) for t in tuples
-              if len(t.elts) == 2 and all(isinstance(e, ast.Constant) for e in t.elts)]
-    assert ("pytesseract", "pytesseract") in consts
+def test_missing_package_probe_includes_pytesseract():
+    # Qt build: packages are probed at import and reported by
+    # _check_required_packages() (no Tk auto-install splash).
+    assert '_MISSING.append("pytesseract")' in SRC
 
 
 # ── 3. Adaptive B2B AccountId wait ──────────────────────────────────────────
@@ -190,6 +183,6 @@ def test_b2b_handles_sso_company_id_stage():
 def test_ocr_entry_logs_on_main_thread():
     src = _get_source("_whatsapp_ocr_entry")
     assert "_olog" in src
-    assert "self.after(0" in src
+    assert "self._ui_post(" in src
     # no direct widget access from the background thread
     assert "self._log_scheduler(" not in src.replace("lambda mm=str(m): self._log_scheduler(mm)", "")

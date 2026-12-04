@@ -2,39 +2,47 @@
 import datetime as _dt
 _year = _dt.date.today().year
 
-SPEC_DOC = f"""PyInstaller spec
-Developed by www.3SVerse.com \u00a9 {_year}
+SPEC_DOC = f"""PyInstaller spec (PySide6/Qt build)
+Developed by www.3SVerse.com © {_year}
 Build command: pyinstaller GFH_Audit_Automation.spec
-"""
 
+Ships alongside GFH_Audit_Automation.spec (the Tkinter build) - this does
+not replace it. Same business logic, same output files/formats, same
+config file locations; only the UI toolkit differs.
+"""
 
 block_cipher = None
 
 # The Cython-protected entry ships as a compiled extension, not plain .py
 # source, so PyInstaller's static import scanner can't see what it imports
-# and openpyxl's own PyInstaller hook (which bundles its data files) never
-# fires from a bare name in hiddenimports alone. collect_all() forces that
-# hook to run explicitly.
+# and PySide6's/openpyxl's own PyInstaller hooks (which bundle Qt's native
+# DLLs/plugins and openpyxl's data files) never fire from a bare name in
+# hiddenimports alone. collect_all() forces those hooks to run explicitly.
 from PyInstaller.utils.hooks import collect_all
+_pyside6_datas, _pyside6_binaries, _pyside6_hidden = collect_all('PySide6')
 _openpyxl_datas, _openpyxl_binaries, _openpyxl_hidden = collect_all('openpyxl')
 
 a = Analysis(
     ['GFH_Audit_Automation.py'],
     pathex=['.'],
-    binaries=_openpyxl_binaries,
+    binaries=_pyside6_binaries + _openpyxl_binaries,
     datas=[
-        ('native_titlebar.py', '.'),
+        ('splash.png', '.'),
         ('assets', 'assets'),
         ('GFH_Telecom_Logo.png', '.'),
-        ('gfh_icon.ico', '.'),
+        ('GFH_Audit_Automation.ico', '.'),
         ('stores.json', '.'),
-        ('theme_manager.py', '.'),
-        ('logo_handler.py', '.'),
-        ('header_manager.py', '.'),
-    ] + _openpyxl_datas,
+        ('theme_manager_qt.py', '.'),
+        ('header_manager_qt.py', '.'),
+        ('native_titlebar_qt.py', '.'),
+    ] + _pyside6_datas + _openpyxl_datas,
     hiddenimports=[
-        'tkinter',
-        '_tkinter',
+        'boot_splash_qt',
+        'PySide6',
+        'PySide6.QtCore',
+        'PySide6.QtGui',
+        'PySide6.QtWidgets',
+        'shiboken6',
         'selenium',
         'selenium.webdriver',
         'selenium.webdriver.chrome',
@@ -59,17 +67,19 @@ a = Analysis(
         'selenium.common.exceptions',
         'pyperclip',
         'pytesseract',
-        'theme_manager',
-        'logo_handler',
-        'PIL',
-        'openpyxl',
         'pyautogui',
         'pygetwindow',
         'win32api',
         'pywintypes',
-        'win32con',
         'win32clipboard',
-    ] + _openpyxl_hidden,
+        'win32con',
+        'PIL',
+        'openpyxl',
+        'theme_manager_qt',
+        'header_manager_qt',
+        'native_titlebar_qt',
+        'runtime_guard',
+    ] + _pyside6_hidden + _openpyxl_hidden,
     hookspath=[],
     hooksconfig={
         'matplotlib': {'backends': ''},
@@ -78,6 +88,9 @@ a = Analysis(
     excludedimports=[
         'doctest',
         'pdb',
+        'tkinter',
+        '_tkinter',
+        'tkinterdnd2',
         'pandas',
         'numpy',
         'webdriver_manager',
@@ -106,7 +119,6 @@ a = Analysis(
         'notebook',
         'PyQt6',
         'PyQt5',
-        'PySide6',
         'PySide2',
     ],
     win_no_prefer_redirects=False,
@@ -135,7 +147,7 @@ exe = EXE(
     a.zipfiles,
     a.datas,
     [],
-    name="GFH_Audit_Automation",
+    name='GFH_Audit_Automation',
     debug=False,
     bootloader_ignore_signals=False,
     strip=False,
@@ -147,5 +159,5 @@ exe = EXE(
     target_arch=None,
     codesign_identity=None,
     entitlements_file=None,
-    icon='gfh_icon.ico',
+    icon='GFH_Audit_Automation.ico',
 )

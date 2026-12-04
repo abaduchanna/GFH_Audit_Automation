@@ -1,21 +1,24 @@
-# GFH Inventory Audit
+# GFH Audit Automation
 
-GFH Telecom inventory count audit automation for VidaPay stores — verifies store counts, renders the district-colored status image, and reports via WhatsApp. Includes the Timesheet cross-check variant.
+PySide6 desktop app for GFH Telecom inventory audits: pulls B2B/GFH portal data,
+tracks per-store audit status and variances, runs the audit scheduler, and
+reports to WhatsApp groups (Web or Desktop mode, with OCR reply monitoring).
 
-## Apps
+## Files
 
 | File | Purpose |
 |------|---------|
-| `GFH_Inventory_Audit.py` | Inventory count audit — status image, WhatsApp summary |
-| `GFH_Inventory_Audit_Timesheet.py` | Timesheet cross-check — per-store employee matching, plain count reminders |
+| `GFH_Audit_Automation.py` | The app (Qt / PySide6) |
+| `GFH_Audit_Automation.spec` | PyInstaller build (onefile + splash) |
+| `boot_splash_qt.py` | Branded boot splash with a live loading bar |
+| `header_manager_qt.py`, `theme_manager_qt.py`, `native_titlebar_qt.py` | Shared UI chrome |
+| `GFH_Audit_Automation.ico` | App icon |
 
 ## Build
 
-- **Locally:** run `build_GFH_Inventory_Audit.bat` or `build_GFH_Inventory_Audit_Timesheet.bat` — each force-syncs this repo from GitHub (self-heals origin, resets to `origin/main`), then builds the exe with PyInstaller into `C:\Users\AbadUmairChanna\Downloads\GitHub`.
-- **CI:** every push to `main` builds both exes on GitHub Actions and publishes a **GFH Build N** release with the exes attached.
+Every push to `main` builds `GFH_Audit_Automation.exe` on GitHub Actions and
+publishes a **GFH Build N** release. Locally: `pyinstaller GFH_Audit_Automation.spec`.
 
-## Support modules
+## Tests
 
-- `logo_handler.py` — GFH Telecom logo/icon loading (shared)
-- `theme_manager.py` — dark theme helpers (shared)
-- `assets/`, `gfh_icon.ico`, `GFH_Telecom_Logo.png`, `stores.json` — bundled resources referenced by both `.spec` files
+`python -m pytest -q`
