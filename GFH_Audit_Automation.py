@@ -71,9 +71,9 @@ try:
         _MISSING.append("pyperclip")
     if _ilu.find_spec("pytesseract") is None:
         _MISSING.append("pytesseract")
-    if _ilu.find_spec("win32api") is None:
+    if sys.platform == "win32" and _ilu.find_spec("win32api") is None:
         _MISSING.append("pywin32")
-    if _ilu.find_spec("pygetwindow") is None:
+    if sys.platform == "win32" and _ilu.find_spec("pygetwindow") is None:
         _MISSING.append("pygetwindow")
 except Exception:
     pass
